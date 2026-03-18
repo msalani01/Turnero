@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0d6e5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Turnero</title>
+<style>
+  :root {
+    --verde: #0d6e5a;
+    --verde-claro: #14a382;
+    --verde-muy-claro: #e6f5f1;
+    --wha: #25D366;
+    --amarillo: #f5a623;
+    --rojo: #e74c3c;
+    --gris: #6b7280;
+    --fondo: #f4f7f6;
+    --blanco: #ffffff;
+    --texto: #1a2e28;
+    --sombra: 0 2px 8px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--fondo); color: var(--texto); font-size: 15px; }
+
+  /* HEADER */
+  header {
+    background: var(--verde);
+    color: #fff;
+    padding: 14px 16px 10px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.5px; }
+  header .fecha-hoy { font-size: 0.78rem; opacity: 0.82; margin-top: 2px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--verde);
+    border-top: 1px solid rgba(255,255,255,0.15);
+  }
+  .tab-btn {
+    flex: 1; padding: 9px 4px; border: none; background: transparent;
+    color: rgba(255,255,255,0.65); font-size: 0.72rem; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: color 0.15s;
+  }
+  .tab-btn.active { color: #fff; border-bottom: 3px solid var(--wha); }
+  .tab-btn svg { width: 20px; height: 20px; }
+
+  /* CONTENT */
+  .view { display: none; padding: 12px 12px 80px; }
+  .view.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--blanco); border-radius: 12px; padding: 14px;
+    box-shadow: var(--sombra); margin-bottom: 10px;
+  }
+  .card .hora {
+    font-size: 1.4rem; font-weight: 800; color: var(--verde); line-height: 1;
+  }
+  .card .nombre { font-size: 1rem; font-weight: 600; margin-top: 4px; }
+  .card .meta { font-size: 0.78rem; color: var(--gris); margin-top: 3px; }
+  .card .acciones { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-small {
+    border: none; border-radius: 8px; padding: 7px 14px;
+    font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-editar { background: var(--verde-muy-claro); color: var(--verde); }
+  .btn-borrar { background: #fde8e8; color: var(--rojo); }
+  .btn-wha { background: #e6faf0; color: var(--wha); margin-left: auto; }
+  .btn-wha svg { width: 15px; height: 15px; }
+
+  /* BADGE ESTADO */
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 20px;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .badge-pendiente { background: #fff3e0; color: #e67e22; }
+  .badge-confirmado { background: var(--verde-muy-claro); color: var(--verde); }
+  .badge-cancelado { background: #fde8e8; color: var(--rojo); }
+
+  /* SEPARADOR FECHA */
+  .sep-fecha {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    color: var(--gris); letter-spacing: 0.8px; margin: 14px 0 7px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sep-fecha::after { content:''; flex:1; height:1px; background:#e0e0e0; }
+
+  /* FORM */
+  .form-group { margin-bottom: 13px; }
+  label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--gris); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #dde3e0;
+    border-radius: 9px; font-size: 0.9rem; color: var(--texto);
+    background: var(--blanco); appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--verde-claro);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .btn-primary {
+    width: 100%; padding: 13px; background: var(--verde); color: #fff;
+    border: none; border-radius: 10px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; margin-top: 4px;
+  }
+  .btn-primary:active { background: var(--verde-claro); }
+
+  /* NOTIFICACIÓN HOY */
+  .notif-hoy {
+    background: linear-gradient(135deg, var(--verde), var(--verde-claro));
+    color: #fff; border-radius: 12px; padding: 14px;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 12px;
+  }
+  .notif-hoy .ico { font-size: 2rem; }
+  .notif-hoy .txt h3 { font-size: 1rem; font-weight: 700; }
+  .notif-hoy .txt p { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
+
+  /* WHATSAPP PARSE */
+  .wha-box {
+    background: var(--blanco); border-radius: 12px; padding: 14px;
+    box-shadow: var(--sombra); margin-bottom: 12px;
+  }
+  .wha-box h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: var(--verde); display: flex; align-items: center; gap: 6px; }
+  .wha-preview {
+    background: #e8f5e9; border-radius: 8px; padding: 10px;
+    font-size: 0.82rem; margin-top: 10px; display: none;
+    border-left: 3px solid var(--wha);
+  }
+  .wha-preview .campo { margin-bottom: 4px; }
+  .wha-preview .campo span { font-weight: 700; }
+  .btn-wha-big {
+    width: 100%; padding: 12px; background: var(--wha); color: #fff;
+    border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 40px 20px; color: var(--gris); }
+  .empty .ico { font-size: 3rem; margin-bottom: 10px; }
+  .empty p { font-size: 0.85rem; }
+
+  /* MODAL */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; }
+  .overlay.open { display: flex; align-items: flex-end; }
+  .modal {
+    background: var(--blanco); width: 100%; border-radius: 20px 20px 0 0;
+    padding: 20px 16px 30px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: var(--verde); }
+  .modal-close {
+    float: right; background: #f0f0f0; border: none; border-radius: 50%;
+    width: 30px; height: 30px; font-size: 1rem; cursor: pointer;
+  }
+
+  /* FILTRO */
+  .filtro-row { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .filtro-btn {
+    border: 1.5px solid #dde3e0; background: var(--blanco); border-radius: 20px;
+    padding: 6px 14px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+    white-space: nowrap; color: var(--gris);
+  }
+  .filtro-btn.active { background: var(--verde); color: #fff; border-color: var(--verde); }
+
+  .fab {
+    position: fixed; bottom: 20px; right: 16px; z-index: 150;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--verde-claro); color: #fff; border: none;
+    font-size: 1.8rem; box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📅 Turnero</h1>
+  <div class="fecha-hoy" id="fechaHoy"></div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="cambiarTab('hoy')" id="tab-hoy">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Hoy
+  </button>
+  <button class="tab-btn" onclick="cambiarTab('todos')" id="tab-todos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="3" cy="18" r="1.5"/></svg>
+    Todos
+  </button>
+  <button class="tab-btn" onclick="cambiarTab('nuevo')" id="tab-nuevo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Nuevo
+  </button>
+  <button class="tab-btn" onclick="cambiarTab('wha')" id="tab-wha">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    WhatsApp
+  </button>
+</div>
+
+<!-- VIEW HOY -->
+<div class="view active" id="view-hoy">
+  <div id="notifHoy"></div>
+  <div id="listHoy"></div>
+</div>
+
+<!-- VIEW TODOS -->
+<div class="view" id="view-todos">
+  <div class="filtro-row">
+    <button class="filtro-btn active" onclick="filtrar('todos',this)">Todos</button>
+    <button class="filtro-btn" onclick="filtrar('confirmado',this)">Confirmados</button>
+    <button class="filtro-btn" onclick="filtrar('pendiente',this)">Pendientes</button>
+    <button class="filtro-btn" onclick="filtrar('cancelado',this)">Cancelados</button>
+  </div>
+  <div id="listTodos"></div>
+</div>
+
+<!-- VIEW NUEVO -->
+<div class="view" id="view-nuevo">
+  <div class="card">
+    <h2 style="font-size:1rem;font-weight:700;margin-bottom:14px;color:var(--verde)">Registrar turno</h2>
+    <div class="form-group">
+      <label>Nombre y apellido</label>
+      <input type="text" id="f-nombre" placeholder="Ej: Ana García" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label>Teléfono</label>
+      <input type="tel" id="f-tel" placeholder="Ej: 351 123 4567">
+    </div>
+    <div class="form-group">
+      <label>Fecha</label>
+      <input type="date" id="f-fecha">
+    </div>
+    <div class="form-group">
+      <label>Hora</label>
+      <input type="time" id="f-hora">
+    </div>
+    <div class="form-group">
+      <label>Motivo / Servicio</label>
+      <input type="text" id="f-motivo" placeholder="Ej: Consulta, corte, etc.">
+    </div>
+    <div class="form-group">
+      <label>Estado</label>
+      <select id="f-estado">
+        <option value="pendiente">Pendiente</option>
+        <option value="confirmado">Confirmado</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Notas (opcional)</label>
+      <textarea id="f-notas" placeholder="Detalles adicionales..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="guardarTurno()">✓ Guardar turno</button>
+  </div>
+</div>
+
+<!-- VIEW WHATSAPP -->
+<div class="view" id="view-wha">
+  <div class="wha-box">
+    <h3>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Pegar mensaje de WhatsApp
+    </h3>
+    <p style="font-size:0.78rem;color:var(--gris);margin-bottom:8px">
+      Pegá el texto del mensaje recibido y el sistema extraerá los datos automáticamente.
+    </p>
+    <textarea id="wha-input" style="min-height:100px" placeholder="Ej: Hola! Quiero turno para el martes 25 de marzo a las 10:30, para una consulta. Soy Laura Pérez, tel 351 999 8888."></textarea>
+    <button class="btn-wha-big" onclick="parsearWha()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+      Detectar datos
+    </button>
+    <div class="wha-preview" id="whaPreview"></div>
+    <button class="btn-primary" id="btnGuardarWha" style="display:none;margin-top:10px" onclick="guardarDesdeWha()">✓ Guardar turno detectado</button>
+  </div>
+
+  <div class="wha-box">
+    <h3>📤 Enviar confirmación</h3>
+    <p style="font-size:0.78rem;color:var(--gris);margin-bottom:8px">
+      Buscá un turno y enviá confirmación por WhatsApp al paciente.
+    </p>
+    <input type="text" id="buscar-conf" placeholder="Buscar por nombre o teléfono..." oninput="buscarParaConfirmar()" style="margin-bottom:8px">
+    <div id="resultadosConf"></div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="overlay" id="modalOverlay" onclick="cerrarModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="cerrarModal()">✕</button>
+    <h2>Editar turno</h2>
+    <div class="form-group"><label>Nombre</label><input type="text" id="e-nombre"></div>
+    <div class="form-group"><label>Teléfono</label><input type="tel" id="e-tel"></div>
+    <div class="form-group"><label>Fecha</label><input type="date" id="e-fecha"></div>
+    <div class="form-group"><label>Hora</label><input type="time" id="e-hora"></div>
+    <div class="form-group"><label>Motivo</label><input type="text" id="e-motivo"></div>
+    <div class="form-group"><label>Estado</label>
+      <select id="e-estado">
+        <option value="pendiente">Pendiente</option>
+        <option value="confirmado">Confirmado</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Notas</label><textarea id="e-notas"></textarea></div>
+    <button class="btn-primary" onclick="actualizarTurno()">✓ Actualizar</button>
+  </div>
+</div>
+
+<script>
+// ============ STORAGE ============
+const CLAVE = 'turnero_v1';
+let turnos = JSON.parse(localStorage.getItem(CLAVE) || '[]');
+let editandoId = null;
+let filtroActual = 'todos';
+let datosWha = null;
+
+function guardar() {
+  localStorage.setItem(CLAVE, JSON.stringify(turnos));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// ============ FECHA / HORA ============
+function hoy() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function formatFecha(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function formatHora(t) {
+  return t || '';
+}
+
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function fechaLarga(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+// Header fecha
+(function() {
+  const d = new Date();
+  document.getElementById('fechaHoy').textContent =
+    `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+})();
+
+// Default fecha en formulario
+document.getElementById('f-fecha').value = hoy();
+
+// ============ TABS ============
+function cambiarTab(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'hoy') renderHoy();
+  if (id === 'todos') renderTodos();
+}
+
+// ============ RENDER ============
+function badgeHtml(estado) {
+  return `<span class="badge badge-${estado}">${estado}</span>`;
+}
+
+function cardHtml(t) {
+  const tel = t.tel ? t.tel.replace(/\D/g,'') : '';
+  const whaMsg = encodeURIComponent(
+    `Hola ${t.nombre}! Tu turno del ${formatFecha(t.fecha)} a las ${t.hora} está confirmado. ¡Te esperamos!`
+  );
+  const whaUrl = `https://wa.me/549${tel}?text=${whaMsg}`;
+  return `
+  <div class="card" id="card-${t.id}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div class="hora">${t.hora || '--:--'}</div>
+      ${badgeHtml(t.estado)}
+    </div>
+    <div class="nombre">${t.nombre}</div>
+    <div class="meta">${t.motivo ? '📋 ' + t.motivo : ''} ${t.tel ? '· 📞 ' + t.tel : ''}</div>
+    ${t.notas ? `<div class="meta" style="margin-top:4px;font-style:italic">📝 ${t.notas}</div>` : ''}
+    <div class="acciones">
+      <button class="btn-small btn-editar" onclick="abrirEditar('${t.id}')">✏️ Editar</button>
+      <button class="btn-small btn-borrar" onclick="borrarTurno('${t.id}')">🗑 Borrar</button>
+      ${tel ? `<a class="btn-small btn-wha" href="${whaUrl}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WA
+      </a>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderHoy() {
+  const d = hoy();
+  const list = turnos.filter(t => t.fecha === d).sort((a, b) => (a.hora > b.hora ? 1 : -1));
+  const n = document.getElementById('notifHoy');
+  const l = document.getElementById('listHoy');
+  n.innerHTML = `<div class="notif-hoy"><div class="ico">🗓</div><div class="txt"><h3>${list.length} turno${list.length !== 1 ? 's' : ''} hoy</h3><p>${list.length > 0 ? 'Revisá los turnos del día' : 'No hay turnos agendados para hoy'}</p></div></div>`;
+  if (list.length === 0) {
+    l.innerHTML = `<div class="empty"><div class="ico">😴</div><p>Sin turnos para hoy.<br>¡Disfrutá el día!</p></div>`;
+  } else {
+    l.innerHTML = list.map(cardHtml).join('');
+  }
+}
+
+function renderTodos() {
+  let lista = [...turnos];
+  if (filtroActual !== 'todos') lista = lista.filter(t => t.estado === filtroActual);
+  lista.sort((a, b) => (a.fecha + a.hora) > (b.fecha + b.hora) ? 1 : -1);
+
+  if (lista.length === 0) {
+    document.getElementById('listTodos').innerHTML = `<div class="empty"><div class="ico">📋</div><p>No hay turnos${filtroActual !== 'todos' ? ' con ese estado' : ''}.</p></div>`;
+    return;
+  }
+
+  let html = '';
+  let lastFecha = '';
+  lista.forEach(t => {
+    if (t.fecha !== lastFecha) {
+      const etiqueta = t.fecha === hoy() ? '📅 Hoy — ' + formatFecha(t.fecha) : formatFecha(t.fecha) + (t.fecha > hoy() ? ' · próximo' : ' · pasado');
+      html += `<div class="sep-fecha">${etiqueta}</div>`;
+      lastFecha = t.fecha;
+    }
+    html += cardHtml(t);
+  });
+  document.getElementById('listTodos').innerHTML = html;
+}
+
+function filtrar(estado, btn) {
+  filtroActual = estado;
+  document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTodos();
+}
+
+// ============ GUARDAR ============
+function guardarTurno() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const fecha = document.getElementById('f-fecha').value;
+  const hora = document.getElementById('f-hora').value;
+  if (!nombre || !fecha || !hora) {
+    alert('Completá nombre, fecha y hora como mínimo.');
+    return;
+  }
+  const t = {
+    id: uid(),
+    nombre,
+    tel: document.getElementById('f-tel').value.trim(),
+    fecha,
+    hora,
+    motivo: document.getElementById('f-motivo').value.trim(),
+    estado: document.getElementById('f-estado').value,
+    notas: document.getElementById('f-notas').value.trim(),
+    creadoEn: Date.now()
+  };
+  turnos.push(t);
+  guardar();
+  // Limpiar
+  ['f-nombre','f-tel','f-hora','f-motivo','f-notas'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-fecha').value = hoy();
+  document.getElementById('f-estado').value = 'pendiente';
+  alert('✅ Turno guardado para ' + formatFecha(fecha) + ' a las ' + hora);
+  cambiarTab('hoy');
+}
+
+// ============ BORRAR ============
+function borrarTurno(id) {
+  if (!confirm('¿Borrar este turno?')) return;
+  turnos = turnos.filter(t => t.id !== id);
+  guardar();
+  renderHoy();
+  renderTodos();
+}
+
+// ============ EDITAR ============
+function abrirEditar(id) {
+  const t = turnos.find(x => x.id === id);
+  if (!t) return;
+  editandoId = id;
+  document.getElementById('e-nombre').value = t.nombre;
+  document.getElementById('e-tel').value = t.tel || '';
+  document.getElementById('e-fecha').value = t.fecha;
+  document.getElementById('e-hora').value = t.hora;
+  document.getElementById('e-motivo').value = t.motivo || '';
+  document.getElementById('e-estado').value = t.estado;
+  document.getElementById('e-notas').value = t.notas || '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function cerrarModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+function actualizarTurno() {
+  const idx = turnos.findIndex(x => x.id === editandoId);
+  if (idx === -1) return;
+  turnos[idx] = {
+    ...turnos[idx],
+    nombre: document.getElementById('e-nombre').value.trim(),
+    tel: document.getElementById('e-tel').value.trim(),
+    fecha: document.getElementById('e-fecha').value,
+    hora: document.getElementById('e-hora').value,
+    motivo: document.getElementById('e-motivo').value.trim(),
+    estado: document.getElementById('e-estado').value,
+    notas: document.getElementById('e-notas').value.trim()
+  };
+  guardar();
+  document.getElementById('modalOverlay').classList.remove('open');
+  renderHoy();
+  renderTodos();
+}
+
+// ============ WHATSAPP PARSER ============
+function parsearWha() {
+  const texto = document.getElementById('wha-input').value;
+  if (!texto.trim()) return;
+
+  // Extracción heurística
+  const resultado = {};
+
+  // Nombre: buscar "soy X" o "me llamo X"
+  const mNombre = texto.match(/(?:soy|me llamo|somos?)\s+([A-ZÁ-Ú][a-záéíóúñ]+(?:\s+[A-ZÁ-Ú][a-záéíóúñ]+)*)/i);
+  if (mNombre) resultado.nombre = mNombre[1];
+
+  // Teléfono: secuencia de dígitos de 8-12 dígitos
+  const mTel = texto.match(/(?:tel(?:éfono)?[\s:]*)?(\b(?:0?(?:11|15|351|381|387|388|342|343|348|291|299|297|266|263|261|264|265|260|3435|3436|3482|3483|3487|3498|2644|2657|2901|2920|2954|2966|2972|2974|2982|2984|2994|2996|2902|2903|2921|2923|2924|2925|2926|2927|2928|2929|2931|2932|2933|2934|2935|2936|2937|2938|2939|2941|2942|2943|2944|2945|2946|2947|2948|2949|2951|2952|2953|2955|2956|2957|2958|2959|2961|2962|2963|2964|2965|2967|2968|2969|2971|2973|2975|2976|2977|2978|2979|2981|2983|2985|2986|2987|2988|2989|2991|2992|2993|2995|2997|2998|2999|3317|3382|3385|3386|3388|3402|3404|3405|3406|3407|3408|3409|3462|3463|3464|3465|3466|3467|3468|3469|3472|3476|3483|3484|3485|3486|3487|3489|3492|3493|3494|3496|3497|3499|3521|3522|3524|3525|3537|3541|3542|3543|3544|3546|3547|3548|3549|3562|3563|3564|3571|3572|3573|3574|3575|3576|3577|3578|3582|3583|3584|3585|3586|3588|3600|3624|3625|3626|3627|3628|3630|3632|3634|3636|3644|3645|3646|3661|3662|3665|3668|3671|3672|3673|3674|3676|3677|3678|3711|3715|3716|3717|3718|3721|3722|3725|3726|3731|3732|3733|3734|3735|3736|3741|3743|3751|3754|3755|3756|3757|3758|3761|3762|3771|3772|3773|3774|3775|3776|3777|3778|3781|3782|3783|3786|3787|3821|3825|3826|3827|3831|3832|3835|3836|3837|3838|3841|3842|3843|3845|3846|3847|3848|3851|3854|3855|3857|3858|3861|3862|3863|3865|3867|3868|3869|3871|3873|3876|3877|3878|3879|3881|3882|3884|3885|3886|3887|3888|3891|3892|3894|3895|3896|3897|3898|3899|3901|3902|3903|3904|3907|3908|3911|3916|3918|3921|3922|3923|3924|3925|3926|3927|3928|3931|3932|3933|3934|3936|3937|3941|3942|3943|3944|3945|3946|3947|3948|3952|3953|3954|3955|3956|3957|3966|3975|3976|3977|3978|3981|3982|3983|3985|3986|3987|3988)[\s\-]?\d{3,4}[\s\-]?\d{3,4}|\d{10,11})\b)/);
+  if (mTel) resultado.tel = mTel[1].replace(/\s|-/g, '');
+
+  // Hora
+  const mHora = texto.match(/\b(\d{1,2})[:\.](\d{2})\s*(?:hs?|horas?)?/i);
+  if (mHora) resultado.hora = mHora[1].padStart(2,'0') + ':' + mHora[2];
+
+  // Fecha por número del mes
+  const mFecha = texto.match(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/i);
+  if (mFecha) {
+    const mesIdx = MESES.indexOf(mFecha[2].toLowerCase()) + 1;
+    const año = mFecha[3] || new Date().getFullYear();
+    resultado.fecha = `${año}-${String(mesIdx).padStart(2,'0')}-${mFecha[1].padStart(2,'0')}`;
+  }
+
+  // Fecha tipo dd/mm o martes, miercoles
+  if (!resultado.fecha) {
+    const mFecha2 = texto.match(/(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/);
+    if (mFecha2) {
+      const año = mFecha2[3] ? (mFecha2[3].length === 2 ? '20'+mFecha2[3] : mFecha2[3]) : new Date().getFullYear();
+      resultado.fecha = `${año}-${mFecha2[2].padStart(2,'0')}-${mFecha2[1].padStart(2,'0')}`;
+    }
+  }
+
+  // Motivo: palabras clave comunes
+  const mMotivo = texto.match(/(?:para|por|motivo[:\s])\s*(?:una?\s+)?([a-záéíóúñ\s]{3,40}?)(?:[,\.]|$)/i);
+  if (mMotivo) resultado.motivo = mMotivo[1].trim();
+
+  datosWha = resultado;
+
+  const prev = document.getElementById('whaPreview');
+  prev.style.display = 'block';
+  prev.innerHTML = `
+    <div class="campo"><span>👤 Nombre:</span> ${resultado.nombre || '<em>no detectado</em>'}</div>
+    <div class="campo"><span>📞 Tel:</span> ${resultado.tel || '<em>no detectado</em>'}</div>
+    <div class="campo"><span>📅 Fecha:</span> ${resultado.fecha ? formatFecha(resultado.fecha) : '<em>no detectada</em>'}</div>
+    <div class="campo"><span>⏰ Hora:</span> ${resultado.hora || '<em>no detectada</em>'}</div>
+    <div class="campo"><span>📋 Motivo:</span> ${resultado.motivo || '<em>no detectado</em>'}</div>
+    <p style="font-size:0.73rem;color:var(--gris);margin-top:8px">Revisá los datos antes de guardar. Podés editarlos después.</p>
+  `;
+  document.getElementById('btnGuardarWha').style.display = 'block';
+}
+
+function guardarDesdeWha() {
+  if (!datosWha) return;
+  if (!datosWha.nombre && !datosWha.fecha) {
+    alert('No se detectaron suficientes datos. Cargá el turno manualmente.');
+    cambiarTab('nuevo');
+    return;
+  }
+  // Pre-llenar formulario
+  if (datosWha.nombre) document.getElementById('f-nombre').value = datosWha.nombre;
+  if (datosWha.tel) document.getElementById('f-tel').value = datosWha.tel;
+  if (datosWha.fecha) document.getElementById('f-fecha').value = datosWha.fecha;
+  if (datosWha.hora) document.getElementById('f-hora').value = datosWha.hora;
+  if (datosWha.motivo) document.getElementById('f-motivo').value = datosWha.motivo;
+  cambiarTab('nuevo');
+  document.getElementById('wha-input').value = '';
+  document.getElementById('whaPreview').style.display = 'none';
+  document.getElementById('btnGuardarWha').style.display = 'none';
+  datosWha = null;
+}
+
+// ============ BUSCAR PARA CONFIRMAR ============
+function buscarParaConfirmar() {
+  const q = document.getElementById('buscar-conf').value.toLowerCase();
+  const div = document.getElementById('resultadosConf');
+  if (!q) { div.innerHTML = ''; return; }
+  const res = turnos.filter(t =>
+    t.nombre.toLowerCase().includes(q) || (t.tel && t.tel.includes(q))
+  ).slice(0, 5);
+  if (res.length === 0) { div.innerHTML = '<p style="font-size:0.78rem;color:var(--gris)">Sin resultados.</p>'; return; }
+  div.innerHTML = res.map(t => {
+    const tel = t.tel ? t.tel.replace(/\D/g,'') : '';
+    const msg = encodeURIComponent(`Hola ${t.nombre}! Te confirmo tu turno para el ${formatFecha(t.fecha)} a las ${t.hora}. ¡Te esperamos!`);
+    const url = `https://wa.me/549${tel}?text=${msg}`;
+    return `<div class="card" style="margin-bottom:8px;padding:10px">
+      <strong>${t.nombre}</strong> — ${formatFecha(t.fecha)} ${t.hora}
+      <div class="acciones" style="margin-top:8px">
+        ${tel ? `<a class="btn-small btn-wha-big" href="${url}" target="_blank" style="padding:8px 16px;border-radius:8px;background:var(--wha);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:700">📤 Confirmar por WA</a>` : '<span style="font-size:0.75rem;color:var(--gris)">Sin teléfono</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============ NOTIFICACIONES ============
+function pedirPermiso() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+function notificarTurnos() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const d = hoy();
+  const ahora = new Date();
+  const enMinutos = ahora.getHours() * 60 + ahora.getMinutes();
+  turnos.filter(t => t.fecha === d && t.estado !== 'cancelado').forEach(t => {
+    if (!t.hora) return;
+    const [h, m] = t.hora.split(':').map(Number);
+    const diff = (h * 60 + m) - enMinutos;
+    if (diff > 0 && diff <= 30) {
+      new Notification(`⏰ Turno en ${diff} min`, {
+        body: `${t.nombre}${t.motivo ? ' — ' + t.motivo : ''}`,
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📅</text></svg>'
+      });
+    }
+  });
+}
+
+// Revisar cada 10 min
+pedirPermiso();
+setInterval(notificarTurnos, 600000);
+
+// ============ INIT ============
+renderHoy();
+</script>
+</body>
+</html>
